@@ -1,0 +1,117 @@
+MACOS - HIKARI
+
+$B = "C:\hk\dist"
+$M = "$B\macos"
+New-Item -ItemType Directory -Force "$M\shim" | Out-Null
+Copy-Item "$B\linux\shim\__init__.py" "$M\shim\" -Force
+Copy-Item "$B\linux\install.sh","$B\linux\run.sh","$B\linux\reset_trial.sh","$B\linux\uninstall.sh","$B\linux\LICENSE" $M -Force
+
+$bom = New-Object Text.UTF8Encoding($true)
+$rm = @'
+================================================================
+ HIKARI STUDIO - GO PRO VINH VIEN
+ HE DIEU HANH: MACOS (APPLE SILICON / INTEL), QUA WINE
+ Goi: macos-v1.0   |   Test tren app: v5.9.3
+================================================================
+
+CANH BAO: day la ban KHO NHAU nhat. App la Win32 64-bit.
+- Apple Silicon (M1 tro len): can Rosetta 2 + Wine, rat cham.
+- App dung nhieu module .pyd bien dich MSVC; Wine phai nap
+  duoc ca chung, thuong that bai.
+- Goi AI DirectML khong chay. GPU khong duoc dung.
+
+Chi nen thu neu ban da quen Wine. Neu khong, dung may ao
+(UTM/Parallels) voi Windows.
+
+MUC LUC
+ 1. Chuan bi
+ 2. Cai Wine
+ 3. Cai app
+ 4. Ap dung goi nay
+ 5. Chay app
+ 6. Reset trial
+ 7. Xu ly su co
+ 8. Go sach
+
+----------------------------------------------------------------
+1. CHUAN BI
+----------------------------------------------------------------
+  xcode-select --install
+  softwareupdate --install-rosetta --agree-to-license   # chi Apple Silicon
+  brew install --cask xquartz
+  brew install wine-stable winetricks python3
+
+Ghi prefix co dinh vao ~/.zshrc:
+  echo 'export WINEPREFIX=$HOME/.hikari' >> ~/.zshrc
+  source ~/.zshrc
+  winetricks -q win10
+  winetricks -q vcrun2019 corefonts
+
+----------------------------------------------------------------
+2. CAI WINE
+----------------------------------------------------------------
+Neu brew khong co wine-stable, dung Whisky (GUI, mien phi):
+  brew install --cask whisky
+Tao bottle Windows 10 64-bit trong Whisky, mo terminal cua
+bottle de chay lenh.
+
+----------------------------------------------------------------
+3. CAI APP
+----------------------------------------------------------------
+  wine ~/Downloads/HikariStudio-5.9.3-Setup.exe
+
+App cai vao: $HOME/.hikari/drive_c/Program Files/Hikari Studio
+Neu khac cho, sua bien P trong cac file .sh.
+
+----------------------------------------------------------------
+4. AP DUNG GOI NAY
+----------------------------------------------------------------
+  cd <thu muc da giai nen goi nay>
+  chmod +x *.sh
+  ./install.sh
+
+----------------------------------------------------------------
+5. CHAY APP
+----------------------------------------------------------------
+  ./run.sh
+
+Neu chay duoc, tao app bundle bang Automator:
+  Automator > New > Application > Run Shell Script:
+    export WINEPREFIX=$HOME/.hikari
+    exec wine "$HOME/.hikari/drive_c/Program Files/Hikari Studio/core/hikaristudio.exe"
+  Luu vao /Applications.
+
+----------------------------------------------------------------
+6. RESET TRIAL
+----------------------------------------------------------------
+  ./reset_trial.sh
+
+----------------------------------------------------------------
+7. XU LY SU CO
+----------------------------------------------------------------
+[A] wine: command not found
+    Cai lai qua brew, hoac dung Whisky.
+
+[B] "Bad CPU type" tren Apple Silicon
+    softwareupdate --install-rosetta --agree-to-license
+
+[C] App thoat ngay sau khi mo
+    winetricks -q dxvk
+    Doi runner trong Whisky
+    Tat tang toc GPU
+
+[D] Khong hien chu tieng Viet
+    winetricks -q corefonts
+
+[E] Khong chay duoc du moi thu
+    Dung UTM + Windows 11 ARM, cai app, dung goi windows-v1.0.
+    Day la duong on nhat tren may Mac.
+
+----------------------------------------------------------------
+8. GO SACH
+----------------------------------------------------------------
+  ./uninstall.sh
+  rm -rf $HOME/.hikari        # neu muon xoa han
+'@
+[IO.File]::WriteAllText("$M\README-MACOS.txt", $rm, $bom)
+"Da viet README macOS."
